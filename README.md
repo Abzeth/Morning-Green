@@ -19,42 +19,62 @@ flowchart LR
   G --> R[Briefer]
 ```
 
+Each Night Shift run performs one cycle and exits. GitHub Actions starts a cycle every 15 minutes.
+
 ## Safety rules
 
-It never merges and creates draft pull requests only. Every action should include evidence and a confidence level. Never change or delete tests to make a repair pass.
+Morning Green never merges. It opens draft pull requests only, caps open pull requests at five, and never changes tests. Each incident keeps evidence and a confidence level. State is stored in GitHub, not on the runner disk.
 
 ## Built with
 
-Tirion, Omega, SonarCloud, GitHub Actions, and Hugging Face Spaces.
+Tirion, Omega, TypeScript, Node.js 22, SonarCloud, and GitHub Actions.
 
 ## Setup
 
-Set these environment variable names as Space secrets: `GITHUB_TOKEN`, `TARGET_REPO`, `STATE_REPO`, `LLM_API_KEY`, `LLM_MODEL`, `POLL_MINUTES`, and `REPORT_TIME`. Copy `.env.example` for local configuration. In Hugging Face, open the Space **Settings**, add each private value under **Variables and secrets**, and choose **Secret** for credentials. Do not commit `.env`.
+The workflow uses the built-in `GITHUB_TOKEN` and the current repository as `STATE_REPO`. Set these repository variables and secrets:
 
-## Deploy on Hugging Face Spaces
+- Variables: `TARGET_REPO`, `LLM_MODEL`, and `REPORT_TIME` (optional; `TARGET_REPO` defaults to this repository).
+- Secret: `LLM_API_KEY` (optional; without it, the fixer falls back to a source-only revert or marks the incident for a person).
+- SonarCloud CI variables: `SONAR_ORG` and `SONAR_PROJECT_KEY`.
+- SonarCloud CI secret: `SONAR_TOKEN`.
 
-1. Create a new Space and select the Docker SDK.
-2. Add the environment secrets described above.
-3. Push this repository to the Space's Git remote.
-4. Wait for the Docker build, then open the Space URL. The app serves its status page on port 7860.
+For local runs, copy `.env.example` and set `GITHUB_TOKEN`, `TARGET_REPO`, and `STATE_REPO`. Do not commit `.env` or real tokens.
+
+## Deploy on GitHub Actions
+
+1. Keep this workflow on the repository's default branch: `.github/workflows/night-shift.yml`.
+2. Add the variables and secret listed above in **Settings → Secrets and variables → Actions**.
+3. Enable Actions for the repository. The schedule starts a cycle every 15 minutes; use **Actions → Night Shift → Run workflow** to start one cycle now.
+4. Check the run page for its result and download its log artifact.
+
+To turn Night Shift off, open **Actions → Night Shift → … → Disable workflow**. Use **Enable workflow** there to turn it back on.
+
+## Six-hour unattended run
+
+Leave Night Shift enabled for six hours. Its 15-minute schedule runs about 24 short cycles; each cycle exits within the 12-minute job limit. You do not need to keep a terminal or container running. The **Run workflow** button starts one immediate cycle but does not replace the schedule.
 
 ## Pull-the-plug test
 
-Restart the Space from its settings. State is stored as JSON on the `agent-state` branch of `STATE_REPO`. After restart, check the incident list and verify that already-seen incidents do not get a second pull request.
+1. Start a cycle with **Run workflow**.
+2. Cancel it after an incident step has been saved to GitHub.
+3. Start another cycle.
+4. Check that it resumes from the saved incident and does not create a duplicate pull request or report issue.
+
+The workflow concurrency setting prevents overlapping cycles. State is saved as JSON on the `night-shift-state` branch after each step.
 
 ## Logs
 
-Timestamped JSONL entries are written to `logs/morning-green.jsonl`; heartbeat entries are emitted every five minutes. The service mirrors state to the `agent-state` branch. The status page shows recent local log lines.
+Each cycle writes timestamped JSONL to `logs/night-shift.jsonl` and appends those entries to `logs/night-shift.jsonl` on the `night-shift-state` branch. The workflow uploads the per-cycle file as an artifact named `night-shift-<run id>`.
 
 ## Running tests locally
 
-Install Node.js 22.18 or later, then run `npm ci`, `npm run typecheck`, `npm run build`, and `npm test`.
+Install Node.js 22 or later, then run `npm ci`, `npm run typecheck`, `npm run build`, and `npm test`. Run one cycle with `npm run cycle` after setting the required environment variables.
 
 ## SonarCloud quality gate
 
 [![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=Abzeth_Morning-Green&metric=alert_status)](https://sonarcloud.io/dashboard?id=Abzeth_Morning-Green)
 
-Configure `SONAR_ORG` and `SONAR_PROJECT_KEY` as repository variables and `SONAR_TOKEN` as a secret.
+The CI workflow waits for the SonarCloud quality gate. It does not change the gate.
 
 ## License
 

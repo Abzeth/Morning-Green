@@ -25,6 +25,14 @@ export async function jobState(c: Config, jobId: number): Promise<string | undef
   const job = await gh(c, `/repos/${c.targetRepo}/actions/jobs/${jobId}`);
   return job.conclusion ?? job.status;
 }
+export async function runAttempt(c: Config, runId: number): Promise<number> {
+  const run = await gh(c, `/repos/${c.targetRepo}/actions/runs/${runId}`);
+  return Number(run.run_attempt ?? 1);
+}
+export async function latestRunJob(c: Config, runId: number, jobName: string): Promise<any | undefined> {
+  const result = await gh(c, `/repos/${c.targetRepo}/actions/runs/${runId}/jobs?filter=latest`);
+  return result.jobs?.find((job: any) => job.name === jobName);
+}
 export async function changedSourceFiles(c: Config, sha: string): Promise<Array<{ path: string; content: string }>> {
   const commit = await gh(c, `/repos/${c.targetRepo}/commits/${sha}`);
   const files = (commit.files ?? []).filter((file: any) => file.filename && isSourcePath(file.filename) && !isTestPath(file.filename)).slice(0, 6);
