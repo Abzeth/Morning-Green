@@ -30,6 +30,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci --ignore-scripts
+      - run: npm run build
       - name: Run one Night Shift cycle
         run: npm run cycle
       - name: Upload cycle log
