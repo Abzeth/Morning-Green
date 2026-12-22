@@ -1,8 +1,9 @@
 name: CI
 on:
   push:
-    branches: [main]
+    branches: [main, morning-green]
   pull_request:
+    branches: [main, morning-green]
   workflow_dispatch:
 permissions:
   contents: read
