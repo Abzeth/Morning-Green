@@ -52,7 +52,7 @@ Install Node.js 22.18 or later, then run `npm ci`, `npm run typecheck`, `npm run
 
 ## SonarCloud quality gate
 
-[![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=YOUR_PROJECT_KEY&metric=alert_status)](https://sonarcloud.io/dashboard?id=YOUR_PROJECT_KEY)
+[![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=Abzeth_Morning-Green&metric=alert_status)](https://sonarcloud.io/dashboard?id=Abzeth_Morning-Green)
 
 Configure `SONAR_ORG` and `SONAR_PROJECT_KEY` as repository variables and `SONAR_TOKEN` as a secret.
 
