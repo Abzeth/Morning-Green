@@ -29,12 +29,15 @@
     {
       "id": "51176985939",
       "runId": 51176985939,
-      "status": "TRIAGE",
+      "status": "RERUN_REQUESTING",
       "evidence": "Night Shift failed on 1c9792e2934485af694fa0719d478c9a4fc7ec46",
       "confidence": "low",
       "attempts": 0,
       "headSha": "1c9792e2934485af694fa0719d478c9a4fc7ec46",
-      "updatedAt": "2026-12-23T10:08:22.470Z"
+      "updatedAt": "2026-12-23T10:08:46.075Z",
+      "jobId": 158061260898,
+      "jobName": "cycle",
+      "rerunAttempt": 1
     },
     {
       "id": "51112932250",
