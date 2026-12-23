@@ -40,8 +40,11 @@ jobs:
         run: |
           end=$(( $(date +%s) + RUN_MINUTES * 60 ))
           while true; do
-            echo "$(date -u +%FT%TZ) heartbeat: starting cycle"
-            npm run cycle || echo "$(date -u +%FT%TZ) cycle failed, retrying next loop"
+            mkdir -p logs
+            echo "$(date -u +%FT%TZ) heartbeat: starting cycle" | tee -a logs/heartbeat.log
+            npm run cycle || echo "$(date -u +%FT%TZ) cycle failed, retrying next loop" | tee -a logs/heartbeat.log
+            cat logs/night-shift.jsonl >> logs/all-cycles.jsonl 2>/dev/null || true
+            echo "$(date -u +%FT%TZ) heartbeat: cycle finished" | tee -a logs/heartbeat.log
             if [ "$(date +%s)" -ge "$end" ]; then break; fi
             sleep 300
           done
@@ -50,7 +53,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: night-shift-${{ github.run_id }}
-          path: logs/night-shift.jsonl
+          path: |
+            logs/all-cycles.jsonl
+            logs/heartbeat.log
           if-no-files-found: warn
           retention-days: 30
       - name: Save log to runs/
@@ -58,7 +63,8 @@ jobs:
         run: |
           mkdir -p runs
           f="runs/$(date -u +%Y-%m-%d)-run-${{ github.run_id }}.jsonl"
-          cp logs/night-shift.jsonl "$f" 2>/dev/null || echo "no log file produced" > "$f"
+          cp logs/all-cycles.jsonl "$f" 2>/dev/null || echo "no log file produced" > "$f"
+          cp logs/heartbeat.log "runs/$(date -u +%Y-%m-%d)-run-${{ github.run_id }}-heartbeat.log" 2>/dev/null || true
           git config user.name "night-shift-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add runs/
