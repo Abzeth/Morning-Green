@@ -3,6 +3,10 @@ on:
   schedule:
     - cron: "*/15 * * * *"
   workflow_dispatch:
+    inputs:
+      minutes:
+        description: "How many minutes to keep the agents running"
+        default: "355"
 concurrency:
   group: night-shift
   cancel-in-progress: false
@@ -14,15 +18,16 @@ permissions:
 jobs:
   cycle:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 360
     env:
       GITHUB_TOKEN: ${{ github.token }}
       TARGET_REPO: ${{ vars.TARGET_REPO || github.repository }}
       STATE_REPO: ${{ github.repository }}
       LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
       LLM_MODEL: ${{ vars.LLM_MODEL || 'openai:gpt-4o-mini' }}
-      POLL_MINUTES: "15"
+      POLL_MINUTES: "5"
       REPORT_TIME: ${{ vars.REPORT_TIME || '07:00' }}
+      RUN_MINUTES: ${{ inputs.minutes || '10' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -30,8 +35,16 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci --ignore-scripts
-      - name: Run one Night Shift cycle
-        run: npm run cycle
+      - run: npm run build
+      - name: Run Night Shift cycles
+        run: |
+          end=$(( $(date +%s) + RUN_MINUTES * 60 ))
+          while true; do
+            echo "$(date -u +%FT%TZ) heartbeat: starting cycle"
+            npm run cycle || echo "$(date -u +%FT%TZ) cycle failed, retrying next loop"
+            if [ "$(date +%s)" -ge "$end" ]; then break; fi
+            sleep 300
+          done
       - name: Upload cycle log
         if: always()
         uses: actions/upload-artifact@v4
