@@ -1,3 +1,15 @@
 {
-  "incidents": []
+  "incidents": [
+    {
+      "id": "51280262930",
+      "runId": 51280262930,
+      "status": "TRIAGE",
+      "evidence": "Night Shift failed on 1c9792e2934485af694fa0719d478c9a4fc7ec46",
+      "confidence": "low",
+      "attempts": 0,
+      "headSha": "1c9792e2934485af694fa0719d478c9a4fc7ec46",
+      "updatedAt": "2026-12-23T10:08:15.585Z"
+    }
+  ],
+  "lastGreenSha": "1c9792e2934485af694fa0719d478c9a4fc7ec46"
 }
