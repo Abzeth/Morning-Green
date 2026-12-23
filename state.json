@@ -16,12 +16,12 @@
     {
       "id": "51221214553",
       "runId": 51221214553,
-      "status": "RERUN_REQUESTING",
-      "evidence": "Night Shift failed on 1c9792e2934485af694fa0719d478c9a4fc7ec46",
+      "status": "NEEDS_HUMAN",
+      "evidence": "Night Shift failed on 1c9792e2934485af694fa0719d478c9a4fc7ec46\nRerun request returned HTTP 403.",
       "confidence": "low",
       "attempts": 0,
       "headSha": "1c9792e2934485af694fa0719d478c9a4fc7ec46",
-      "updatedAt": "2026-12-23T10:08:39.100Z",
+      "updatedAt": "2026-12-23T10:08:42.443Z",
       "jobId": 158211466853,
       "jobName": "cycle",
       "rerunAttempt": 1
