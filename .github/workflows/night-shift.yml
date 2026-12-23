@@ -53,3 +53,15 @@ jobs:
           path: logs/night-shift.jsonl
           if-no-files-found: warn
           retention-days: 30
+      - name: Save log to runs/
+        if: always()
+        run: |
+          mkdir -p runs
+          f="runs/$(date -u +%Y-%m-%d)-run-${{ github.run_id }}.jsonl"
+          cp logs/night-shift.jsonl "$f" 2>/dev/null || echo "no log file produced" > "$f"
+          git config user.name "night-shift-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add runs/
+          git commit -m "chore(runs): Night Shift log for run ${{ github.run_id }} [skip ci]" || exit 0
+          git pull --rebase origin main
+          git push origin HEAD:main
